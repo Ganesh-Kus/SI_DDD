@@ -1,0 +1,280 @@
+# TraderX Conda Environment Configuration
+# Create environment with: conda env create -f environment.yml
+# Update environment with: conda env update -f environment.yml
+
+name: traderx
+
+channels:
+  - conda-forge
+  - defaults
+  - pyviz
+
+dependencies:
+  # ============================================================================
+  # PYTHON & CORE
+  # ============================================================================
+  - python=3.11
+  - pip>=23.0
+
+  # ============================================================================
+  # SCIENTIFIC COMPUTING & DATA
+  # ============================================================================
+  - numpy>=1.24.0
+  - pandas>=2.0.0
+  - scipy>=1.10.0
+  - numba>=0.57.0
+  - bottleneck>=1.3.7
+  - pyarrow>=13.0.0
+  - polars>=0.19.0
+
+  # ============================================================================
+  # DATABASE & STORAGE
+  # ============================================================================
+  - duckdb>=0.9.0
+  - sqlite>=3.42.0
+  - hdf5>=1.14.0
+  - pytables>=3.8.0
+
+  # ============================================================================
+  # VISUALIZATION & DASHBOARD
+  # ============================================================================
+  - plotly>=5.15.0
+  - bokeh>=3.2.0
+  - altair>=5.0.0
+  - matplotlib>=3.7.0
+  - seaborn>=0.12.0
+
+  # ============================================================================
+  # WEB & API
+  # ============================================================================
+  - requests>=2.31.0
+  - aiohttp>=3.8.0
+  - websocket-client>=1.6.0
+  - urllib3>=2.0.0
+
+  # ============================================================================
+  # CONFIGURATION & UTILITIES
+  # ============================================================================
+  - pyyaml>=6.0
+  - toml>=0.10.2
+  - python-dotenv>=1.0.0
+  - click>=8.1.0
+  - tqdm>=4.65.0
+
+  # ============================================================================
+  # ASYNC & CONCURRENCY
+  # ============================================================================
+  - asyncio>=3.4.3
+  - uvloop>=0.17.0  # Unix only
+
+  # ============================================================================
+  # TIME & DATE
+  # ============================================================================
+  - pytz>=2023.3
+  - python-dateutil>=2.8.2
+
+  # ============================================================================
+  # SYSTEM & MONITORING
+  # ============================================================================
+  - psutil>=5.9.0
+  - memory_profiler>=0.61.0
+
+  # ============================================================================
+  # DEVELOPMENT TOOLS
+  # ============================================================================
+  - pytest>=7.4.0
+  - pytest-cov>=4.1.0
+  - pytest-asyncio>=0.21.0
+  - black>=23.7.0
+  - isort>=5.12.0
+  - flake8>=6.0.0
+  - mypy>=1.5.0
+  - pre-commit>=3.3.0
+
+  # ============================================================================
+  # JUPYTER & NOTEBOOKS
+  # ============================================================================
+  - jupyter>=1.0.0
+  - jupyterlab>=4.0.0
+  - notebook>=7.0.0
+  - ipywidgets>=8.0.0
+  - ipykernel>=6.25.0
+
+  # ============================================================================
+  # MACHINE LEARNING (OPTIONAL)
+  # ============================================================================
+  - scikit-learn>=1.3.0
+  - xgboost>=1.7.0
+  - lightgbm>=4.0.0
+  - statsmodels>=0.14.0
+
+  # ============================================================================
+  # PIP DEPENDENCIES (not available in conda)
+  # ============================================================================
+  - pip:
+    # Trading & Finance Specific
+    - nautilus-trader>=1.190.0
+    - dhanhq>=1.3.0
+    - vectorbt>=0.25.0
+    - TA-Lib>=0.4.25
+
+    # Web Framework
+    - fastapi>=0.103.0
+    - uvicorn[standard]>=0.23.0
+    - streamlit>=1.26.0
+    - starlette>=0.27.0
+
+    # Data Validation
+    - pydantic>=2.0.0
+    - pydantic-settings>=2.0.0
+    - marshmallow>=3.20.0
+    - jsonschema>=4.19.0
+
+    # Dependency Injection
+    - dependency-injector>=4.41.0
+
+    # Advanced JSON
+    - orjson>=3.9.0
+
+    # Logging & Monitoring
+    - structlog>=23.1.0
+    - prometheus-client>=0.17.0
+
+    # Async File Operations
+    - aiofiles>=23.0.0
+
+    # HTTP Clients
+    - httpx>=0.24.0
+
+    # Caching
+    - redis>=4.6.0
+    - diskcache>=5.6.0
+
+    # Security
+    - cryptography>=41.0.0
+    - passlib>=1.7.4
+    - python-jose>=3.3.0
+
+    # Testing Utilities
+    - pytest-mock>=3.11.0
+    - pytest-xdist>=3.3.0
+    - hypothesis>=6.82.0
+    - factory-boy>=3.3.0
+
+    # Code Quality
+    - bandit>=1.7.5
+
+    # Documentation
+    - sphinx>=7.1.0
+    - sphinx-rtd-theme>=1.3.0
+    - myst-parser>=2.0.0
+
+    # Profiling
+    - py-spy>=0.3.14
+    - line-profiler>=4.1.0
+
+    # Optional: Cloud & Notifications
+    - boto3>=1.28.0
+    - python-telegram-bot>=20.5
+    - discord.py>=2.3.0
+    - slack-sdk>=3.21.0
+
+    # Optional: Advanced Analytics
+    - arch>=6.2.0
+    - pymc>=5.7.0
+
+# ============================================================================
+# ENVIRONMENT VARIABLES
+# ============================================================================
+variables:
+  # Python Configuration
+  PYTHONPATH: $CONDA_PREFIX/lib/python3.11/site-packages
+  PYTHONHASHSEED: "0"
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+  # NumPy Configuration
+  OPENBLAS_NUM_THREADS: "4"
+  MKL_NUM_THREADS: "4"
+  NUMBA_NUM_THREADS: "4"
+
+  # Trading System Configuration
+  TRADERX_ENV: "development"
+  LOG_LEVEL: "INFO"
+  DHAN_SANDBOX: "1"
+
+# ============================================================================
+# POST-INSTALL SETUP
+# ============================================================================
+# After creating the environment, run these commands:
+#
+# 1. Activate environment:
+#    conda activate traderx
+#
+# 2. Install additional system dependencies (if needed):
+#    # For TA-Lib on macOS:
+#    brew install ta-lib
+#    
+#    # For TA-Lib on Ubuntu/Debian:
+#    sudo apt-get install libta-lib-dev
+#
+# 3. Verify installation:
+#    python -c "import traderx; print('TraderX environment ready!')"
+#
+# 4. Set up pre-commit hooks:
+#    pre-commit install
+#
+# 5. Create .env file from template:
+#    cp .env.example .env
+#    # Edit .env with your configuration
+#
+# ============================================================================
+# DEVELOPMENT WORKFLOW
+# ============================================================================
+# 
+# Update environment:
+#   conda env update -f environment.yml --prune
+#
+# Export current environment:
+#   conda env export > environment.yml
+#
+# Remove environment:
+#   conda env remove -n traderx
+#
+# List environments:
+#   conda env list
+#
+# ============================================================================
+# PERFORMANCE OPTIMIZATION
+# ============================================================================
+#
+# For better performance, consider:
+# 1. Using mamba instead of conda for faster package resolution
+# 2. Setting up conda-libmamba-solver
+# 3. Using conda-pack for deployment
+#
+# Install mamba:
+#   conda install -c conda-forge mamba
+#
+# Use mamba to create environment:
+#   mamba env create -f environment.yml
+#
+# ============================================================================
+# PLATFORM SPECIFIC NOTES
+# ============================================================================
+#
+# macOS:
+#   - Install Xcode command line tools: xcode-select --install
+#   - Install Homebrew for additional dependencies
+#   - Consider using Apple Silicon optimized packages
+#
+# Linux:
+#   - Install build-essential: sudo apt-get install build-essential
+#   - Install system dependencies for financial libraries
+#
+# Windows:
+#   - Install Microsoft Visual C++ Build Tools
+#   - Some packages may need pre-compiled wheels
+#   - Consider using WSL2 for better compatibility
+#
+# ============================================================================

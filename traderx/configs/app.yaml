@@ -1,0 +1,188 @@
+# ===================================================================
+# TraderX Application Configuration
+# ===================================================================
+# Sensitive credentials are stored in .env files
+# Environment-specific settings in live.yaml and backtest.yaml
+
+app:
+  name: "TraderX"
+  version: "1.0.0"
+  timezone: "Asia/Kolkata"
+
+  # Environment Detection
+  # Set via DHAN_SANDBOX environment variable
+  # true = Development/Sandbox, false = Live Trading
+  environment:
+    sandbox: "${DHAN_SANDBOX:true}"  # Default to sandbox for safety
+  
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_rotation:
+    max_bytes: 10485760  # 10MB
+    backup_count: 5
+  handlers:
+    - console
+    - file
+    - structured  # JSON format for production
+
+# Database Configuration
+database:
+  duckdb:
+    path: "data/duckdb/bars.duckdb"
+    connection_pool_size: 10
+    query_timeout: 30
+    pragma:
+      memory_limit: "2GB"
+      threads: 4
+      
+# Market Data Sources
+data_sources:
+  parquet:
+    root_path: "${PARQUET_ROOT:/Users/ganeshkusundal/parquet_data}"
+    # Hive-partitioned structure: minute/symbol=X/partition_date=Y/data_0.parquet
+    structure: "hive_partitioned"
+    minute_data_path: "minute"
+    symbol_pattern: "symbol=*"
+    date_pattern: "partition_date=*"
+    file_pattern: "data_*.parquet"
+    recursive_search: true
+    auto_discovery: true
+    
+    # Data range information (discovered from analysis)
+    available_range:
+      start_date: "2015-02-02"  # Earliest discovered data
+      end_date: null            # Will be auto-detected
+      total_symbols: 488        # Approximately 488 symbols available
+  
+  # ETL Configuration for Hive-Partitioned Parquet Ingestion
+  etl:
+    batch_size: 50000
+    parallel_workers: 4         # For multi-threaded processing
+    memory_limit: "4GB"         # Per worker memory limit
+    
+    # Validation rules specific to Indian market data
+    validation:
+      enabled: true
+      check_duplicates: true
+      check_missing_columns: true
+      validate_ohlc_relationships: true  # High >= Open,Close,Low etc.
+      validate_market_hours: true       # Only 09:15-15:30 IST data
+      min_volume: 0                     # Allow zero volume
+      max_price_deviation: 0.20         # 20% max price jump between records
+      
+    # Data transformation for Indian markets
+    transformation:
+      timezone_conversion: "Asia/Kolkata"
+      price_rounding: 2               # INR precision (paise)
+      volume_validation: true
+      remove_pre_market: false        # Keep pre-market data
+      remove_post_market: false       # Keep post-market data
+      fill_missing_volume: true       # Fill missing volume with 0
+      
+    # Symbol filtering for development
+    symbol_filters:
+      development_set:              # Small set for development
+        - "RELIANCE"
+        - "TCS"
+        - "HDFC"
+        - "INFY"
+        - "ITC"
+      nifty_50: true               # Auto-detect Nifty 50 stocks
+      custom_universe: []          # Custom symbol list
+      
+# Market Data Configuration  
+market_data:
+  symbols:
+    equity:
+      - "RELIANCE"
+      - "TCS" 
+      - "HDFC"
+      - "INFY"
+      - "ITC"
+    indices:
+      - "SENSEX"
+      - "NIFTY"
+  timeframes:
+    - "1m"
+    - "5m" 
+    - "15m"
+    - "1h"
+    - "1D"
+  market_hours:
+    pre_open: "09:00"
+    open: "09:15" 
+    close: "15:30"
+    square_off: "15:15"  # Auto square-off time
+    
+# Strategy Configuration
+strategy:
+  risk_management:
+    max_position_size: 100000  # INR
+    max_daily_loss: 5000      # INR
+    max_drawdown: 0.05        # 5%
+    position_sizing:
+      method: "fixed_amount"  # fixed_amount, percent_equity, kelly
+      amount: 50000          # INR per trade
+  
+  default_params:
+    ema_short: 9
+    ema_long: 30
+    atr_period: 14
+    atr_multiplier: 2.0
+    min_profit_target: 0.01   # 1%
+    max_loss_limit: 0.02      # 2%
+
+# Order Management
+orders:
+  default_order_type: "MARKET"
+  allowed_order_types:
+    - "MARKET" 
+    - "LIMIT"
+    - "SL"
+    - "SL-M"
+  retry:
+    max_attempts: 3
+    backoff_seconds: 1
+  timeout_seconds: 30
+  
+# WebSocket Configuration  
+websocket:
+  reconnect:
+    max_attempts: 10
+    initial_delay: 1
+    max_delay: 30
+    backoff_factor: 2
+  heartbeat_interval: 30
+  message_queue_size: 1000
+  
+# Performance & Monitoring
+performance:
+  metrics:
+    calculation_interval: "5m"
+    retention_days: 90
+  alerts:
+    drawdown_threshold: 0.03  # 3%
+    pnl_threshold: -2000     # INR
+    
+# Cache Configuration
+cache:
+  redis:
+    enabled: false  # Will be enabled in production
+    ttl_seconds: 300
+  memory:
+    max_size: 1000
+    ttl_seconds: 60
+    
+# Health Checks
+health_checks:
+  enabled: true
+  interval_seconds: 30
+  endpoints:
+    - name: "dhan_api"
+      timeout: 10
+    - name: "database"
+      timeout: 5
+    - name: "market_data_feed"
+      timeout: 15

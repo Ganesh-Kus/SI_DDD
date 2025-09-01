@@ -1,0 +1,144 @@
+# Live Trading Configuration
+# Inherits from app.yaml and overrides specific settings
+
+environment: "live"
+
+# Live Trading Specific Settings
+live_trading:
+  enabled: true
+  paper_trading: false  # Set to true for paper trading with live data
+  auto_start: false     # Require manual start for safety
+  
+  # Safety Mechanisms
+  circuit_breakers:
+    enabled: true
+    max_orders_per_minute: 10
+    max_daily_trades: 50
+    emergency_stop_loss: 0.10  # 10% portfolio loss
+    
+  # Position Management  
+  positions:
+    auto_square_off: true
+    square_off_time: "15:15"
+    max_open_positions: 5
+    allow_overnight: false
+    
+  # Risk Controls
+  risk_controls:
+    pre_trade_checks: true
+    position_limits: true
+    margin_checks: true
+    blackout_periods:
+      - start: "09:15"
+        end: "09:20"
+        reason: "Market opening volatility"
+      - start: "15:25"  
+        end: "15:30"
+        reason: "Market closing volatility"
+
+# ===================================================================
+# Broker Configuration (Live Trading)
+# ===================================================================
+# ⚠️  REAL MONEY TRADING - USE WITH CAUTION ⚠️
+#
+# Credentials are loaded from .env file:
+# - DHAN_CLIENT_ID: Your live Dhan client ID
+# - DHAN_ACCESS_TOKEN: Your live Dhan API token
+# - DHAN_SANDBOX: Must be 'false' for live trading
+#
+# Your Live Credentials (from env.live):
+# Client ID: 1107812420
+# Token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9...
+#
+# ===================================================================
+
+broker:
+  name: "dhan"
+  environment: "live"  # Will use DHAN_CLIENT_ID and DHAN_API_TOKEN from .env
+  sandbox: false
+
+  # Credential Validation
+  credentials:
+    client_id: "${DHAN_CLIENT_ID}"      # From .env file
+    access_token: "${DHAN_ACCESS_TOKEN}" # From .env file
+    sandbox_mode: "${DHAN_SANDBOX}"     # Must be 'false' for live
+  
+  # API Configuration
+  api:
+    base_url: "https://api.dhan.co"
+    websocket_url: "wss://api-feed.dhan.co"
+    rate_limits:
+      orders: 10        # per minute
+      market_data: 100  # per minute
+    timeout: 30
+    
+  # Order Defaults
+  order_defaults:
+    product_type: "INTRADAY" 
+    order_type: "MARKET"
+    validity: "DAY"
+    disclosed_qty: 0
+
+# Market Data (Live)
+market_data:
+  source: "dhan_websocket"
+  subscription:
+    mode: "full"  # full, quote, ltp
+    instruments: 
+      type: "equity"
+      exchange: "NSE"
+  
+  # Real-time Data
+  realtime:
+    enabled: true
+    buffer_size: 1000
+    tick_processing: "immediate"
+    
+# Logging (Enhanced for Live)
+logging:
+  level: "INFO"
+  structured: true  # JSON format
+  audit_trail: true
+  destinations:
+    - console
+    - file
+    - database  # Store critical events in DuckDB
+    
+# Monitoring & Alerts  
+monitoring:
+  enabled: true
+  dashboard_url: "http://localhost:8501"
+  
+  alerts:
+    channels:
+      - email
+      - webhook
+    triggers:
+      - condition: "drawdown > 3%"
+        severity: "high"
+      - condition: "connection_lost"
+        severity: "critical"
+      - condition: "order_rejected" 
+        severity: "medium"
+        
+# Backup & Recovery
+backup:
+  enabled: true
+  frequency: "hourly"
+  retention_days: 30
+  destinations:
+    - local: "data/backups/"
+    - cloud: false  # Configure S3/GCS if needed
+
+# Performance Optimization
+performance:
+  enable_caching: true
+  parallel_processing: true
+  max_workers: 4
+  memory_limit: "4GB"
+  
+# Security
+security:
+  encrypt_logs: false
+  audit_api_calls: true
+  session_timeout: 3600  # 1 hour

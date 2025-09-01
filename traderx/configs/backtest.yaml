@@ -1,0 +1,166 @@
+# Backtesting Configuration  
+# Inherits from app.yaml and overrides specific settings
+
+environment: "backtest"
+
+# Backtesting Specific Settings
+backtesting:
+  enabled: true
+  
+  # Historical Data Configuration
+  data_source:
+    provider: "duckdb"  # duckdb, csv, parquet
+    path: "data/duckdb/bars.duckdb"
+    parquet_source: "${PARQUET_ROOT:/Users/ganeshkusundal/parquet_data}"
+    
+  # Backtest Parameters
+  parameters:
+    initial_capital: 1000000  # INR 10L
+    commission: 0.0003        # 0.03% per trade
+    slippage: 0.0001         # 0.01% market impact
+    
+  # Date Range (can be overridden via CLI/API)
+  date_range:
+    start: "2023-01-01"
+    end: "2024-01-01"
+    
+  # Universe Selection
+  universe:
+    type: "predefined"  # predefined, dynamic, custom
+    symbols:
+      - "RELIANCE"
+      - "TCS"
+      - "HDFC"
+      - "INFY"
+      - "ITC"
+      - "WIPRO"
+      - "BHARTIARTL"
+      - "SBIN"
+      - "LT"
+      - "HCLTECH"
+    
+  # Resampling Configuration
+  resampling:
+    method: "pandas"  # pandas, polars, duckdb
+    chunk_size: 10000
+    parallel: true
+    
+# Strategy Configuration (Backtest Specific)
+strategy:
+  optimization:
+    enabled: true
+    method: "vectorbt"  # vectorbt, optuna, grid_search
+    
+  # Parameter Ranges for Optimization
+  param_ranges:
+    ema_short: [5, 7, 9, 12, 15]
+    ema_long: [20, 25, 30, 35, 40]
+    atr_period: [10, 14, 20]
+    atr_multiplier: [1.5, 2.0, 2.5, 3.0]
+    
+  # Walk-Forward Analysis
+  walk_forward:
+    enabled: false
+    training_months: 6
+    testing_months: 1
+    step_months: 1
+
+# Broker Simulation
+broker_sim:
+  name: "backtest_broker"
+  
+  # Execution Model
+  execution:
+    fill_model: "close_price"  # close_price, realistic, slippage_model
+    latency_ms: 0             # Execution delay
+    partial_fills: false       # Allow partial order fills
+    
+  # Costs
+  costs:
+    commission:
+      fixed: 20                # INR per order
+      percentage: 0.0003       # 0.03%
+    taxes:
+      stt: 0.001              # Securities Transaction Tax
+      stamp_duty: 0.00003     # Stamp duty  
+    slippage:
+      market_orders: 0.0001   # 0.01%
+      limit_orders: 0        # No slippage for limit orders
+      
+# Market Data (Historical)
+market_data:
+  source: "duckdb"
+  timeframe: "1m"  # Base timeframe for backtesting
+  
+  # Data Quality Checks
+  quality_checks:
+    enabled: true
+    remove_outliers: true
+    fill_missing: "forward_fill"
+    min_volume: 1000
+    
+# Performance Analytics
+performance:
+  metrics:
+    calculate_all: true
+    benchmark: "NIFTY"
+    risk_free_rate: 0.06  # 6% annual
+    
+  # Detailed Analysis
+  analysis:
+    daily_returns: true
+    monthly_returns: true
+    drawdown_analysis: true
+    trade_analysis: true
+    rolling_metrics: true
+    sector_analysis: false
+    
+# Output Configuration
+output:
+  save_results: true
+  formats:
+    - csv
+    - parquet
+    - html  # Detailed report
+    
+  destinations:
+    results: "results/backtests/"
+    reports: "results/reports/"
+    charts: "results/charts/"
+    
+  # Chart Configuration  
+  charts:
+    enabled: true
+    save_format: "png"
+    dpi: 300
+    style: "seaborn"
+    
+# Logging (Backtest Specific)
+logging:
+  level: "INFO"
+  progress_bar: true
+  save_logs: true
+  log_trades: true
+  
+# Parallel Processing
+parallel:
+  enabled: true
+  max_workers: null  # Use all available cores
+  chunk_strategy: "by_symbol"  # by_symbol, by_date, by_chunk
+  
+# Memory Management
+memory:
+  max_usage: "8GB"
+  garbage_collect: true
+  optimize_memory: true
+  
+# Validation
+validation:
+  cross_validation:
+    enabled: false
+    folds: 5
+    method: "time_series"
+  
+  out_of_sample:
+    enabled: true
+    test_size: 0.2  # 20% for testing

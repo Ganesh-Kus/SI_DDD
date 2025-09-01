@@ -1,0 +1,35 @@
+:root {
+  /* Cryptorio-like dark navy palette */
+  --tv-bg: #0b1220;
+  --tv-surface: #111a2e;
+  --tv-surface-2: #0d152b;
+  --tv-grid: #1f2a44;
+  --tv-axis: #9db0c7;
+  --tv-text: #cdd6e4;
+  --tv-accent: #00c8a8;      /* teal accent */
+  --tv-up: #14e39c;          /* neon green */
+  --tv-down: #ff6b6b;        /* soft red */
+  --tv-vol-up: #27f0bb;
+  --tv-vol-down: #ff8a80;
+  --tv-warning: #ffd166;
+  --tv-success: #29f0b1;
+  --tv-error: #ff5252;
+  --tv-muted: #9aa8bf;
+  --tv-border: rgba(255,255,255,0.08);
+  --tv-shadow: 0 10px 35px rgba(4,10,22,0.6);
+  --tv-grad-1: linear-gradient(135deg, rgba(0,200,168,0.10), rgba(17,26,46,0.10));
+  --ring: var(--tv-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+}
+
+/* Alt palette (color-blind safe accent/semantic colors) */
+:root[data-theme='alt'] {
+  --tv-accent: #b388ff;
+  --tv-up: #64b5f6;
+  --tv-down: #ffab91;
+  --tv-vol-up: #90caf9;
+  --tv-vol-down: #ffccbc;
+}
